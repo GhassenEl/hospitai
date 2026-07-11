@@ -1,0 +1,176 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hospitai
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hospitai-config
+  namespace: hospitai
+data:
+  JWT_SECRET: "hospitai-k8s-secret"
+  MONGODB_URI: "mongodb://mongo:27017/hospitai"
+  MQTT_URL: "mqtt://mosquitto:1883"
+  AI_SERVICE_URL: "http://ai:5800"
+  CORS_ORIGIN: "*"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+  namespace: hospitai
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mongo } }
+  template:
+    metadata: { labels: { app: mongo } }
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:7
+          ports: [{ containerPort: 27017 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+  namespace: hospitai
+spec:
+  selector: { app: mongo }
+  ports: [{ port: 27017, targetPort: 27017 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: hospitai
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mosquitto } }
+  template:
+    metadata: { labels: { app: mosquitto } }
+    spec:
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2
+          ports: [{ containerPort: 1883 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: hospitai
+spec:
+  selector: { app: mosquitto }
+  ports: [{ port: 1883, targetPort: 1883 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai
+  namespace: hospitai
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: ai } }
+  template:
+    metadata: { labels: { app: ai } }
+    spec:
+      containers:
+        - name: ai
+          image: hospitai-ai:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 5800 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai
+  namespace: hospitai
+spec:
+  selector: { app: ai }
+  ports: [{ port: 5800, targetPort: 5800 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: hospitai
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: backend } }
+  template:
+    metadata: { labels: { app: backend } }
+    spec:
+      containers:
+        - name: backend
+          image: hospitai-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 5700 }]
+          envFrom:
+            - configMapRef: { name: hospitai-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: hospitai
+spec:
+  selector: { app: backend }
+  ports: [{ port: 5700, targetPort: 5700 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: hospitai
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: frontend } }
+  template:
+    metadata: { labels: { app: frontend } }
+    spec:
+      containers:
+        - name: frontend
+          image: hospitai-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: hospitai
+spec:
+  type: LoadBalancer
+  selector: { app: frontend }
+  ports: [{ port: 80, targetPort: 80 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: hospitai
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: grafana } }
+  template:
+    metadata: { labels: { app: grafana } }
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.2.0
+          ports: [{ containerPort: 3000 }]
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: HospitAI2026!
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: hospitai
+spec:
+  type: NodePort
+  selector: { app: grafana }
+  ports: [{ port: 3000, targetPort: 3000, nodePort: 30200 }]

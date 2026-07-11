@@ -1,0 +1,35 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "type": "text",
+      "title": "HospitAI",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "## Gestion hospitalière intelligente\n\n- API Node.js `:5700/health` et `/api/v1/stats`\n- MQTT Mosquitto `:1883`\n- IA Python `:5800/health`\n- Brancher Prometheus pour métriques conteneurs / MQTT exporters"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Stack ready",
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 4 },
+      "targets": [],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "fieldConfig": { "defaults": { "mappings": [{ "type": "value", "options": { "null": { "text": "OK", "color": "green" } } }] } }
+    }
+  ],
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["hospitai", "hospital", "iot"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "HospitAI Overview",
+  "uid": "hospitai-overview",
+  "version": 1
+}

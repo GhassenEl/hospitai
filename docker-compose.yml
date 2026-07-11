@@ -1,0 +1,54 @@
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo_data:/data/db]
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  backend:
+    build: ./backend
+    ports: ["5700:5700"]
+    environment:
+      PORT: 5700
+      MONGODB_URI: mongodb://mongo:27017/hospitai
+      JWT_SECRET: hospitai-docker-secret
+      MQTT_URL: mqtt://mosquitto:1883
+      AI_SERVICE_URL: http://ai:5800
+      CORS_ORIGIN: "*"
+    depends_on: [mongo, mosquitto, ai]
+
+  ai:
+    build: ./ai-service
+    ports: ["5800:5800"]
+
+  frontend:
+    build: ./frontend
+    ports: ["4700:80"]
+    depends_on: [backend]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["3200:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: HospitAI2026!
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+volumes:
+  mongo_data:
+  grafana_data:
