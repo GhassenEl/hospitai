@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { ApiService } from '../core/api.service';
 
 @Component({
   standalone: true,
-  imports: [NgFor, NgIf, DatePipe],
+  imports: [NgFor, NgIf],
   template: `
     <h1>Tableau de bord</h1>
     <p class="muted">Patients · IoT · alertes · mode {{ stats?.mode || '…' }}</p>

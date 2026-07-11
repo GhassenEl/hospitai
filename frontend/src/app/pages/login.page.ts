@@ -13,12 +13,12 @@ import { AuthService } from '../core/auth.service';
         <h1>HospitAI</h1>
         <p class="muted">Gestion hospitalière intelligente — JWT</p>
         <label>Email</label>
-        <input [(ngModel)]="email" placeholder="admin@hospitai.tn" />
+        <input [(ngModel)]="email" placeholder="admin&#64;hospitai.tn" />
         <label>Mot de passe</label>
         <input type="password" [(ngModel)]="password" />
         <p class="err" *ngIf="error">{{ error }}</p>
         <button class="btn" (click)="submit()" [disabled]="loading">Connexion</button>
-        <p class="muted tip">admin@hospitai.tn · doctor@hospitai.tn · nurse@hospitai.tn<br/>Mot de passe: HospitAI2026!</p>
+        <p class="muted tip">admin&#64;hospitai.tn · doctor&#64;hospitai.tn · nurse&#64;hospitai.tn<br/>Mot de passe: HospitAI2026!</p>
       </div>
     </div>
   `,
